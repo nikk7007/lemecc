@@ -22,24 +22,9 @@ Não há build step, bundler, framework, ou dependências de pacote.
 
 ## Arquitetura CSS
 
-O CSS é modular. O `index.html` carrega apenas `css/main.css`, que importa todos os outros via `@import`:
+Todo o CSS está em `css/main.css`, um arquivo só (sem `@import`, para não atrasar o carregamento). As seções são separadas por comentários de cabeçalho, nesta ordem: variáveis, reset, animações, layout, botões, header, hero, contadora, benefícios, passos, planos, contato, rodapé e responsivo.
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `variables.css` | Tokens de design (cores, sombras, espaçamentos) |
-| `reset.css` | Normalização do browser |
-| `layout.css` | Container, grid utilities (`.grid--3`, `.grid--4`), estilos de seção genérica |
-| `buttons.css` | Variantes de botão (`.btn--primary`, `.btn--outline`, `.btn--white`) |
-| `header.css` | Header fixo, nav, hamburguer |
-| `hero.css` | Seção acima da dobra com cards flutuantes |
-| `benefits.css` | Cards de benefícios |
-| `steps.css` | Passos numerados ("Como funciona") |
-| `plans.css` | Cards de planos com variante `.plan--featured` |
-| `contact.css` | Info de contato (WhatsApp · e-mail · horário) + CTA de WhatsApp |
-| `footer.css` | Rodapé escuro |
-| `responsive.css` | Todas as media queries — deve ser sempre o último import |
-
-**Regra:** `responsive.css` contém **todos** os breakpoints centralizados (≤1023px e ≤767px). Não adicionar media queries dentro de outros arquivos de componente.
+**Regra:** **todos** os breakpoints ficam no bloco "responsivo", no fim do arquivo. Não adicionar media queries junto dos componentes.
 
 ## Contato
 
@@ -47,7 +32,7 @@ Não há formulário. A seção de contato (`#contato`) é focada no WhatsApp: t
 
 ## Identidade visual
 
-Definida em `assets/colors.md` e aplicada via variáveis em `css/variables.css`:
+Definida em `assets/colors.md` e aplicada via variáveis em `css/main.css`:
 
 - Destaque: `#6ec1e4`
 - Hover/escurecido: `#5aaed0`
