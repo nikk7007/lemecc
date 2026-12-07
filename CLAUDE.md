@@ -26,6 +26,8 @@ Todo o CSS está em `css/main.css`, um arquivo só (sem `@import`, para não atr
 
 **Regra:** **todos** os breakpoints ficam no bloco "responsivo", no fim do arquivo. Não adicionar media queries junto dos componentes.
 
+**Cache:** o CSS fica 7 dias em cache. Ao alterar `main.css`, incrementar o `?v=` no `index.html` e no `404.html`.
+
 ## Contato
 
 Não há formulário. A seção de contato (`#contato`) é focada no WhatsApp: três métodos (WhatsApp, e-mail, horário) e um CTA grande para o WhatsApp. Decisão de produto: sem um processo para tratar leads de formulário, toda conversão vai direto para o WhatsApp.
