@@ -1,29 +1,1265 @@
 /* ================================================================
-   MAIN — Ponto de entrada: importa todos os módulos CSS
+   VARIABLES — Design tokens do tema claro Leme
    ================================================================ */
 
-/* Fontes */
+:root {
+  /* Backgrounds */
+  --bg:           #ffffff;
+  --bg-alt:       #eef7fb;
+  --surface:      rgba(110, 193, 228, .1);
+  --surface-hv:   rgba(110, 193, 228, .18);
 
-/* Tokens e base */
-@import "variables.css";
-@import "reset.css";
-@import "animations.css";
+  /* Borders */
+  --border:       rgba(110, 193, 228, .25);
+  --border-hv:    rgba(110, 193, 228, .6);
 
-/* Estrutura */
-@import "layout.css";
+  /* Brand colors */
+  --accent:       #6ec1e4;
+  --accent-dk:    #4bacd2;
+  --accent-text:  #1878a0;   /* variante acessível do accent para texto em fundo claro (5.3:1) */
 
-/* Componentes globais */
-@import "buttons.css";
+  /* Typography */
+  --text:         #1a2d3e;
+  --muted:        rgba(26, 45, 62, .7);   /* texto secundário — 5.1:1+ (WCAG AA) sobre bg e bg-alt */
 
-/* Seções */
-@import "header.css";
-@import "hero.css";
-@import "about.css";
-@import "benefits.css";
-@import "steps.css";
-@import "plans.css";
-@import "contact.css";
-@import "footer.css";
+  /* Fonts */
+  --font-display: 'Domine', Georgia, serif;
+  --font-body:    'Sora', system-ui, sans-serif;
 
-/* Responsividade (sempre por último) */
-@import "responsive.css";
+  /* Structure */
+  --header-h:     72px;
+  --container:    960px;   /* = largura do conteúdo mais largo; header/footer não passam disso */
+
+  /* Radii */
+  --radius-sm:    4px;
+  --radius-md:    10px;
+  --radius-lg:    18px;
+
+  /* Shadows & glows */
+  --glow-accent:  0 0 40px rgba(110, 193, 228, .3);
+
+  /* Spacing */
+  --gap: 1.5rem;
+  --container-pad:    1.5rem;   /* padding-inline padrão dos contêineres */
+  --section-y:        6rem;     /* respiro vertical padrão das seções */
+  --section-y-sm:     4rem;     /* idem no mobile */
+
+  /* Easing — saída exponencial serena, sem bounce */
+  --ease-out-expo:  cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ================================================================
+   RESET — Normalização e base do documento
+   ================================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Subtle grid-paper texture on body */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(110, 193, 228, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 193, 228, .025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+img    { display: block; max-width: 100%; }
+a      { color: inherit; text-decoration: none; }
+ul     { list-style: none; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* Foco visível por teclado (WCAG 2.4.7) — accent acessível sobre fundo claro */
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* Sobre o navy (header/footer), o accent claro tem contraste alto */
+.header :focus-visible,
+.footer :focus-visible { outline-color: var(--accent); }
+
+/* Ensure content sits above the texture */
+.header, section, footer { position: relative; z-index: 1; }
+
+/* ================================================================
+   ANIMATIONS — Keyframes, scroll reveal e acessibilidade de motion
+   ================================================================ */
+
+/* ── Keyframes ──────────────────────────────────────────────────── */
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: .6; }
+  50%       { transform: scale(1.15) translate(2%, 3%); opacity: 1; }
+}
+
+/* ── Scroll reveal ──────────────────────────────────────────────────
+   Regra de ouro: o conteúdo NASCE visível. Ele só é escondido para ser
+   revelado quando (1) há JavaScript ativo (classe .js no <html>) E
+   (2) o usuário aceita movimento. Sem JS, com reduced-motion, ou em
+   render headless, nada fica em branco. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity   .7s var(--ease-out-expo),
+      transform .7s var(--ease-out-expo);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Stagger dentro de uma mesma lista/seção */
+  .js [data-delay="100"] { transition-delay: .1s; }
+  .js [data-delay="150"] { transition-delay: .15s; }
+  .js [data-delay="200"] { transition-delay: .2s; }
+  .js [data-delay="300"] { transition-delay: .3s; }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────
+   Corta toda coreografia decorativa e mantém tudo legível e estático. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__badge,
+  .hero__headline,
+  .hero__sub,
+  .hero__actions,
+  .hero__stats { animation: none; }
+
+  .compass__ring--1,
+  .compass__ring--2,
+  .compass__ring--3 { animation: none; }
+
+  .hero__glow--1,
+  .hero__glow--2 { animation: none; opacity: .5; }
+
+  html { scroll-behavior: auto; }
+}
+
+/* ================================================================
+   LAYOUT — Container, grid e estrutura genérica de seções
+   ================================================================ */
+
+/* ── Skip link (teclado) ───────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 200;
+  padding: .75rem 1.25rem;
+  background: var(--accent);
+  color: #1a2d3e;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: top .2s ease;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ── Container ─────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* ── Seções ─────────────────────────────────────────────────────── */
+.section         { padding: var(--section-y) 0; }
+.section--alt    { background: var(--bg-alt); }
+
+.section__header {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 4rem;
+}
+
+/* ── Cabeçalho de seção: visual ─────────────────────────────────── */
+.section__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+  font-family: var(--font-body);
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 1rem;
+}
+.section__tag::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.section__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.5vw + 1rem, 3rem);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.section__title em {
+  font-style: italic;
+  color: var(--accent-text);
+}
+
+.section__subtitle {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* ================================================================
+   BUTTONS — Variantes de botão (primary, ghost, accent)
+   ================================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8125rem 1.625rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+}
+
+/* Primário: fundo sólido accent */
+.btn--primary {
+  background: var(--accent);
+  color: #06080f;
+  border-color: var(--accent);
+  justify-content: center;
+}
+.btn--primary:hover {
+  background: var(--accent-dk);
+  border-color: var(--accent-dk);
+  box-shadow: 0 0 28px rgba(110, 193, 228, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Ghost: apenas borda, transparente */
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-hv);
+}
+.btn--ghost:hover {
+  background: var(--surface-hv);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Accent: para header CTA */
+.btn--accent {
+  background: var(--accent);
+  color: #1a2d3e;
+  border-color: var(--accent);
+  font-size: 0.85rem;
+}
+.btn--accent:hover {
+  background: var(--accent-dk);
+  border-color: var(--accent-dk);
+  transform: translateY(-1px);
+}
+
+/* ================================================================
+   HEADER — Barra de navegação sticky (fundo navy translúcido)
+   ================================================================ */
+
+/* ── Estrutura ──────────────────────────────────────────────────── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 100%;
+}
+
+.header__logo img { height: 40px; width: auto; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-inline-start: auto;
+}
+
+.header__cta { margin-inline-start: .5rem; }
+
+/* Hamburguer */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: .5rem;
+  margin-inline-start: auto;
+}
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform .3s, opacity .3s;
+}
+.hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* ── Estilos visuais ────────────────────────────────────────────── */
+.header {
+  background: rgba(26, 45, 62, .97);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(110, 193, 228, .15);
+  transition: border-color .3s, box-shadow .3s;
+}
+
+.header.scrolled {
+  border-bottom-color: rgba(110, 193, 228, .3);
+  box-shadow: 0 2px 32px rgba(0, 0, 0, .35);
+}
+
+.hamburger span { background: rgba(255, 255, 255, .85); }
+
+.nav__link {
+  font-size: .875rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .7);
+  letter-spacing: .02em;
+  position: relative;
+  padding-bottom: 2px;
+  transition: color .2s;
+}
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width .22s ease;
+}
+.nav__link:hover { color: var(--accent); }
+.nav__link:hover::after { width: 100%; }
+
+/* ================================================================
+   HERO — Seção principal com bússola animada e headline editorial
+   ================================================================ */
+
+/* ── Estrutura ──────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 6rem 0 5rem;
+  background: linear-gradient(150deg, #dff0f8 0%, #f2fafd 40%, #ffffff 100%);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+/* Stats */
+.hero__stats {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat__value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stat__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat__sep {
+  width: 1px;
+  height: 40px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Estilos visuais ────────────────────────────────────────────── */
+
+/* Background glows */
+.hero__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero__glow--1 {
+  top: -20%;
+  right: 5%;
+  width: 55%;
+  height: 70%;
+  background: radial-gradient(
+    ellipse,
+    rgba(110, 193, 228, 0.22) 0%,
+    transparent 65%
+  );
+  animation: breathe 9s ease-in-out infinite;
+}
+.hero__glow--2 {
+  bottom: -15%;
+  left: -5%;
+  width: 40%;
+  height: 55%;
+  background: radial-gradient(
+    ellipse,
+    rgba(110, 193, 228, 0.14) 0%,
+    transparent 65%
+  );
+  animation: breathe 12s ease-in-out infinite reverse;
+}
+
+/* Watermark */
+.hero__watermark {
+  position: absolute;
+  bottom: -5%;
+  right: -2%;
+  font-family: var(--font-display);
+  font-size: clamp(8rem, 18vw, 22rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(110, 193, 228, 0.18);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Compass element */
+.hero__compass {
+  position: absolute;
+  right: calc((100vw - var(--container)) / 2 + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 480px;
+  height: 480px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.compass__ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.compass__ring--1 {
+  inset: 0;
+  border: 1px dashed rgba(110, 193, 228, 0.4);
+  animation: spin 50s linear infinite;
+}
+.compass__ring--2 {
+  inset: 14%;
+  border: 1px solid rgba(110, 193, 228, 0.3);
+  animation: spin 30s linear infinite reverse;
+}
+.compass__ring--3 {
+  inset: 29%;
+  border: 1px dashed rgba(110, 193, 228, 0.5);
+  animation: spin 20s linear infinite;
+}
+
+.compass__cross {
+  position: absolute;
+  inset: 0;
+}
+.compass__line {
+  position: absolute;
+  background: rgba(110, 193, 228, 0.2);
+}
+.compass__line--v {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.compass__line--h {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.compass__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px rgba(110, 193, 228, 0.15),
+    0 0 24px var(--accent);
+}
+
+/* Hero content animations */
+.hero__badge {
+  animation: heroFadeUp 0.5s ease 0.05s both;
+}
+.hero__headline {
+  animation: heroFadeUp 0.7s ease 0.2s both;
+}
+.hero__sub {
+  animation: heroFadeUp 0.6s ease 0.38s both;
+}
+.hero__actions {
+  animation: heroFadeUp 0.6s ease 0.52s both;
+}
+.hero__stats {
+  animation: heroFadeUp 0.6s ease 0.68s both;
+}
+
+/* Badge */
+.hero__badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.3rem 0.875rem;
+  border: none;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #1a2d3e;
+  margin-bottom: 1.5rem;
+}
+
+/* Headline */
+.hero__headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5vw + 1rem, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+.hero__headline em {
+  font-style: italic;
+  color: var(--accent-text);
+}
+
+/* Sub */
+.hero__sub {
+  font-size: 1.0625rem;
+  color: var(--muted);
+  max-width: 52ch;
+  line-height: 1.75;
+  text-wrap: pretty;
+  margin-bottom: 2.25rem;
+}
+
+/* ================================================================
+   ABOUT — Seção "A contadora" (rosto humano + confiança)
+   ================================================================ */
+
+.about {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ── Foto / placeholder ─────────────────────────────────────────── */
+.about__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--glow-accent);
+}
+
+/* ── Texto ──────────────────────────────────────────────────────── */
+.about__body .section__title { margin-bottom: 1.5rem; }
+
+.about__text {
+  font-size: 1.0625rem;
+  color: var(--muted);
+  line-height: 1.75;
+  text-wrap: pretty;
+  margin-bottom: 1.25rem;
+}
+.about__text strong { color: var(--text); }
+
+.about__cta { margin-top: 0.75rem; }
+
+/* ── Mobile ─────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .about {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    max-width: 440px;
+  }
+  .about__photo { max-width: 280px; margin: 0 auto; }
+  .about__body { text-align: center; }
+  .about__body .section__tag { justify-content: center; }
+}
+
+/* ================================================================
+   BENEFITS — Lista editorial de diferenciais (sem grade de cards)
+   ================================================================ */
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(2rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  max-width: 940px;
+  margin: 0 auto;
+}
+
+.benefit {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* Diferencial-âncora: ocupa a linha inteira e carrega mais peso */
+.benefit--lead {
+  grid-column: 1 / -1;
+  align-items: center;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Ícone ──────────────────────────────────────────────────────── */
+.benefit__icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent-text);
+}
+.benefit__icon svg { width: 22px; height: 22px; }
+.benefit__icon--lead { width: 60px; height: 60px; }
+.benefit__icon--lead svg { width: 28px; height: 28px; }
+
+/* ── Texto ──────────────────────────────────────────────────────── */
+.benefit__title {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  text-wrap: balance;
+  margin-bottom: .4rem;
+}
+.benefit--lead .benefit__title {
+  font-size: clamp(1.375rem, 2vw + 1rem, 1.75rem);
+  margin-bottom: .6rem;
+}
+
+.benefit__text {
+  font-size: .9375rem;
+  color: var(--muted);
+  line-height: 1.7;
+  text-wrap: pretty;
+  max-width: 42ch;
+}
+.benefit--lead .benefit__text {
+  font-size: 1.0625rem;
+  max-width: 56ch;
+}
+
+/* ================================================================
+   STEPS — Seção "Como funciona" com passos numerados conectados
+   ================================================================ */
+
+/* ── Estrutura ──────────────────────────────────────────────────── */
+.steps-track {
+  display: flex;
+  align-items: flex-start;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.step-item__circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 1.5rem;
+}
+
+.step-item__body { padding: 0 1.25rem; }
+
+.step-connector {
+  flex-shrink: 0;
+  width: 80px;
+  height: 1px;
+  margin-top: 28px;
+}
+
+/* ── Estilos visuais ────────────────────────────────────────────── */
+.step-item__circle {
+  background: var(--surface-hv);
+  border: 1px solid var(--border-hv);
+  box-shadow: 0 0 20px rgba(110, 193, 228, .1);
+}
+
+.step-item__num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.step-connector {
+  background: linear-gradient(90deg, var(--border-hv) 0%, rgba(110, 193, 228, .1) 100%);
+}
+
+.step-item__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  text-wrap: balance;
+  margin-bottom: .625rem;
+}
+
+.step-item__text {
+  font-size: .875rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ================================================================
+   PLANS — Cards de planos com glassmorphism e card destaque
+   ================================================================ */
+
+/* ── Estrutura ──────────────────────────────────────────────────── */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.plan-card__top   { margin-bottom: 1.75rem; }
+.plan-card__header-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .375rem;
+}
+
+.plan-card__features {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-bottom: 2rem;
+}
+.plan-card__features li {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  font-size: .875rem;
+}
+.plan-card__features li svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.plan-card__cta { width: 100%; justify-content: center; margin-top: auto; }
+
+/* ── Estilos visuais ────────────────────────────────────────────── */
+.plan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color .3s, box-shadow .3s;
+}
+.plan-card:hover {
+  border-color: var(--border-hv);
+}
+
+/* Featured */
+.plan-card--featured {
+  border-color: rgba(110, 193, 228, .4);
+  background: rgba(110, 193, 228, .05);
+  box-shadow: 0 0 0 1px rgba(110, 193, 228, .15), var(--glow-accent);
+}
+.plan-card--featured:hover {
+  box-shadow: 0 0 0 1px rgba(110, 193, 228, .3), 0 0 60px rgba(110, 193, 228, .18);
+}
+
+/* Glow at top of featured card */
+.plan-card__glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 1px;
+  background: var(--accent);
+  filter: blur(16px);
+  opacity: .7;
+  pointer-events: none;
+}
+
+/* Tags */
+.plan-tag {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.plan-tag--featured { color: var(--accent-text); }
+
+.plan-card__desc {
+  font-size: .8125rem;
+  color: var(--muted);
+  margin-top: .375rem;
+}
+
+/* Single centered plan */
+.plans-grid--single {
+  grid-template-columns: 1fr;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* Feature list */
+.plan-card__features li      { color: var(--muted); }
+.plan-card__features li svg  { color: var(--border-hv); }
+.plan-card__features li.is-accent       { color: var(--text); }
+.plan-card__features li.is-accent svg   { color: var(--accent); }
+.plan-card__features strong             { color: var(--text); }
+
+/* ================================================================
+   CONTACT — Seção de contato focada no WhatsApp
+   ================================================================ */
+
+/* ── Layout ─────────────────────────────────────────────────────── */
+.contact-connect {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+/* Métodos de contato em grade 2×2 (WhatsApp · E-mail / Instagram · Horário) */
+.contact-info {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  gap: 1.5rem 3rem;
+}
+
+.contact-info__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contact-info__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--surface-hv);
+  border: 1px solid var(--border);
+  color: var(--accent-text);
+}
+.contact-info__icon svg { width: 20px; height: 20px; }
+
+.contact-info__item strong {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .15rem;
+}
+
+.contact-info__item a,
+.contact-info__item span {
+  font-size: .9375rem;
+  color: var(--text);
+  transition: color .2s;
+}
+.contact-info__item a:hover { color: var(--accent-text); }
+
+/* ── CTA principal ──────────────────────────────────────────────── */
+.contact-connect__cta {
+  font-size: 1rem;
+  padding: 1rem 2.25rem;
+}
+.contact-connect__cta svg { flex-shrink: 0; }
+
+/* ================================================================
+   FOOTER — Rodapé dark com linha accent no topo
+   ================================================================ */
+
+/* ── Estrutura ──────────────────────────────────────────────────── */
+.footer { border-top: 1px solid var(--border); }
+
+.footer__inner {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 3rem;
+  padding: 3.5rem 0;
+}
+
+.footer__nav,
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  padding-top: .25rem;
+}
+
+.footer__bottom { border-top: 1px solid var(--border); }
+.footer__bottom .container { padding-block: 1.25rem; }
+
+/* ── Estilos visuais ────────────────────────────────────────────── */
+.footer {
+  background: #1a2d3e;
+  border-top: 4px solid var(--accent);
+}
+
+.footer__brand img   { margin-bottom: 1rem; }
+.footer__brand p {
+  font-size: .875rem;
+  color: rgba(255, 255, 255, .55);
+  line-height: 1.65;
+  max-width: 30ch;
+}
+
+/* Títulos de coluna */
+.footer__col-title {
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .55);   /* 5.4:1 sobre o navy — AA */
+  margin-bottom: .5rem;
+}
+.footer__col-title--spaced { margin-top: 1rem; }
+
+.footer__nav a,
+.footer__contact a {
+  font-size: .875rem;
+  color: rgba(255, 255, 255, .6);
+  position: relative;
+  padding-bottom: 1px;
+  transition: color .2s;
+}
+.footer__nav a::after,
+.footer__contact a::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width .22s ease;
+}
+.footer__address {
+  font-style: normal;
+  font-size: .8125rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .5);
+  margin-top: .25rem;
+}
+
+.footer__nav a:hover,
+.footer__contact a:hover { color: var(--accent); }
+.footer__nav a:hover::after,
+.footer__contact a:hover::after { width: 100%; }
+
+.footer__bottom {
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+.footer__bottom p {
+  font-size: .8rem;
+  color: rgba(255, 255, 255, .3);
+  text-align: center;
+}
+
+/* ================================================================
+   RESPONSIVE — Media queries (mobile-first)
+   ================================================================ */
+
+/* ── Tablet ≤ 1100px ────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+
+  /* Compass: hide on smaller screens */
+  .hero__compass { display: none; }
+  .hero__watermark { font-size: 30vw; }
+
+  /* Plans: stack */
+  .plans-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+
+  /* Steps: stack */
+  .steps-track {
+    flex-direction: column;
+    align-items: center;
+    max-width: 440px;
+    margin: 0 auto;
+    gap: 0;
+  }
+  .step-item { padding: 0 1rem; }
+  .step-connector {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--border-hv) 0%, transparent 100%);
+    margin: 0;
+  }
+
+  /* Contact: itens com largura uniforme na grade 2×2 */
+  .contact-info { justify-items: start; }
+}
+
+/* ── Header: colapsa no hambúrguer antes de quebrar ≤ 1023px ────── */
+@media (max-width: 1023px) {
+
+  .header__cta { display: none; }
+  .hamburger {
+    display: flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1.5rem 1.75rem;
+    gap: .25rem;
+    background: rgba(6, 8, 15, .97);
+    border-bottom: 1px solid rgba(110, 193, 228, .2);
+    backdrop-filter: blur(12px);
+    margin-inline-start: 0;
+  }
+  .nav.open {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .nav__link {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, .85);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: 100%;
+  }
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width .2s ease;
+  }
+  .nav__link:hover::after { width: 100%; }
+
+  /* Footer: 1 coluna centralizado (evita colar nos cantos no tablet) */
+  .footer__inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .footer__brand { grid-column: span 1; }
+  .footer__brand img { display: block; margin: 0 auto 1rem; }
+  .footer__brand p { margin: 0 auto; }
+  .footer__nav,
+  .footer__contact { align-items: center; }
+}
+
+/* ── Mobile ≤ 768px ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+  /* Sections */
+  .section { padding: var(--section-y-sm) 0; }
+
+  /* Hero */
+  .hero { min-height: auto; padding: 5rem 0 4rem; }
+  .hero__headline { font-size: clamp(2.5rem, 8vw, 3.5rem); }
+  .hero__actions  { flex-direction: column; }
+  .hero__actions .btn { width: 100%; justify-content: center; }
+  .hero__stats    { gap: 1.5rem; }
+  .hero__watermark { display: none; }
+
+  /* Benefits: 1 coluna */
+  .benefits { grid-template-columns: 1fr; }
+
+  /* Contact: 1 coluna em telas estreitas */
+  .contact-info { grid-template-columns: max-content; justify-items: center; }
+
+  /* Hero stats: wrap em telas muito estreitas */
+  .hero__stats { flex-wrap: wrap; gap: 1rem; }
+  .stat__sep   { display: none; }
+}
+
+/* ── Toque: área de toque mínima de 44px (WCAG 2.5.5) ───────────────── */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+
+  .footer__nav a,
+  .footer__contact a,
+  .contact-info__item a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Em layout desktop com toque (notebook touch), expande a área de toque
+   dos links do nav sem mover o texto */
+@media (pointer: coarse) and (min-width: 1024px) {
+  .nav__link::before {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+}
