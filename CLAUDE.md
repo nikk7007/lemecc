@@ -41,10 +41,6 @@ Definida em `assets/colors.md` e aplicada via variáveis em `css/main.css`:
 - Fundo: branco / `#f7f9fb` (seções alternadas)
 - Texto: `#111111`
 
-## Conteúdo de marketing
-
-Todo o copy da página está documentado em `copy.md`. Consultar antes de alterar textos para manter consistência com a proposta de valor da empresa.
-
 ## CTAs e WhatsApp
 
-Todos os botões de conversão apontam para `https://wa.me/551934522491` com mensagens pré-definidas via query string. Cada plano tem sua própria mensagem para rastreio de origem.
+Todos os botões de conversão apontam para `https://wa.me/5519987834833` — (19) 98783-4833 —, parte deles com mensagem pré-definida via query string.
