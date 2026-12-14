@@ -26,7 +26,7 @@ Todo o CSS está em `css/main.css`, um arquivo só (sem `@import`, para não atr
 
 **Regra:** **todos** os breakpoints ficam no bloco "responsivo", no fim do arquivo. Não adicionar media queries junto dos componentes.
 
-**Cache:** o CSS fica 7 dias em cache. Ao alterar `main.css`, incrementar o `?v=` no `index.html` e no `404.html`.
+**Cache:** CSS e JS ficam 7 dias em cache. Ao alterar `main.css` ou `main.js`, incrementar o `?v=` no `index.html` e no `404.html`.
 
 ## Contato
 

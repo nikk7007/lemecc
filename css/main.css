@@ -1119,6 +1119,9 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 .footer__bottom a:hover { color: var(--accent); }
 
+/* Botão fixo de WhatsApp (só no celular e tablet) */
+.wa-float { display: none; }
+
 /* ================================================================
    RESPONSIVE — Media queries (mobile-first)
    ================================================================ */
@@ -1157,6 +1160,19 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 @media (max-width: 1023px) {
 
   .header__cta { display: none; }
+  .wa-float {
+    display: inline-flex;
+    visibility: hidden;
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    min-height: 48px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  }
+  .wa-float.is-visible { visibility: visible; }
+  /* espaço para o botão não cobrir o fim do rodapé */
+  .footer__bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
   .hamburger {
     display: flex;
     min-width: 44px;
