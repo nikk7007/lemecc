@@ -3,6 +3,37 @@
    ================================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
+  // ── Conversão: clique em qualquer link de WhatsApp ────────────
+  document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      window.gtag?.("event", "generate_lead", {
+        method: "whatsapp",
+        cta:
+          link.dataset.cta ||
+          link.closest("section, header, footer")?.id ||
+          link.closest("header, footer")?.tagName.toLowerCase() ||
+          "outro",
+      });
+    });
+  });
+
+  // ── Botão fixo: aparece quando os botões do topo saem da tela ─
+  const waFloat = document.querySelector(".wa-float");
+  const heroActions = document.querySelector(".hero__actions");
+  if (waFloat && heroActions) {
+    new IntersectionObserver(([entry]) => {
+      waFloat.classList.toggle(
+        "is-visible",
+        !entry.isIntersecting && entry.boundingClientRect.top < 0,
+      );
+    }).observe(heroActions);
+  }
+
+  // ── Ano do rodapé ─────────────────────────────────────────────
+  document.querySelectorAll("[data-year]").forEach((el) => {
+    el.textContent = new Date().getFullYear();
+  });
+
   // ── Menu hamburguer ───────────────────────────────────────────
   const hamburger = document.getElementById("hamburger");
   const nav = document.getElementById("nav");
