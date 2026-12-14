@@ -1,2 +1,16 @@
+# Bloqueia acesso HTTP a arquivos de desenvolvimento. Eles saíram do git, mas
+# cópias antigas podem continuar no servidor: não remover sem apagá-las lá.
+<FilesMatch "^CLAUDE\.md$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+RedirectMatch 404 ^/\.impeccable(/.*)?$
+
 # Página de erro 404 customizada
 ErrorDocument 404 /404.html
